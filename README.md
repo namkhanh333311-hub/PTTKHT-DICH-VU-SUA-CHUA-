@@ -3,43 +3,93 @@
 Đồ án môn **Phân tích thiết kế hệ thống**. Website viết bằng **Python + Django**, cơ sở dữ liệu SQLite
 (không cần cài thêm gì ngoài Python).
 
-## 🚀 Cách chạy (chỉ cần cài Python 3.10 trở lên)
+## 📦 Yêu cầu
 
-> Tải Python tại https://www.python.org/downloads/ — khi cài trên Windows nhớ tick **“Add Python to PATH”**.
+- **Python 3.10** trở lên
+- Các thư viện (đã liệt kê trong `requirements.txt`, cài bằng 1 lệnh ở bước 3):
 
-### Cách 1 – Một cú nhấp
+| Thư viện | Dùng để |
+|---|---|
+| `Django` 5.x | Framework web chính |
+| `python-dotenv` | Đọc cấu hình từ file `.env` (không bắt buộc có file này) |
+| `dj-database-url` | Cấu hình cơ sở dữ liệu (mặc định SQLite, không cần cài thêm) |
+| `Pillow` | Xử lý ảnh xe khi tiếp nhận |
 
-- **Windows:** nhấp đúp file `run.bat`
-- **macOS / Linux:** mở Terminal trong thư mục dự án và chạy `bash run.sh`
+## 🚀 Các bước chạy
 
-Script tự tạo môi trường ảo, cài thư viện, tạo CSDL, nạp dữ liệu mẫu và mở website tại
-**http://127.0.0.1:8000**. Lần sau chạy lại vẫn dùng đúng file đó.
+Mở terminal tại thư mục dự án (thư mục có file `manage.py`) và chạy lần lượt:
 
-### Cách 2 – Gõ lệnh từng bước
+**1. Tạo môi trường ảo** (chỉ làm lần đầu)
 
 ```bash
 python -m venv venv
-venv\Scripts\activate            # Windows
-# source venv/bin/activate       # macOS / Linux
-pip install -r requirements.txt
-python manage.py migrate         # tạo cơ sở dữ liệu
-python manage.py seed_demo       # nạp dữ liệu mẫu + tài khoản demo
-python manage.py runserver       # chạy web tại http://127.0.0.1:8000
 ```
 
-Nhấn `Ctrl + C` để dừng server.
+**2. Kích hoạt môi trường ảo** (làm mỗi lần mở terminal mới)
 
-## 👤 Tài khoản demo (mật khẩu đều là `123456`)
+```bash
+venv\Scripts\activate
+```
 
-| Tài khoản | Vai trò | Sau khi đăng nhập vào |
-|---|---|---|
-| `khach` | Khách hàng | Xe của tôi – có 1 báo giá đang chờ duyệt |
-| `covan` | Cố vấn dịch vụ | Phiếu sửa chữa, lịch hẹn, hóa đơn |
-| `ktv1`, `ktv2` | Kỹ thuật viên | Việc được giao |
-| `quanly` | Quản lý | Dashboard, thống kê, kho, nhân viên |
-| `admin` | Quản trị hệ thống | Như quản lý + trang quản trị `/admin/` |
+macOS / Linux: `source venv/bin/activate` — thành công khi đầu dòng có chữ `(venv)`.
 
-Muốn xóa sạch và nạp lại dữ liệu mẫu: `python manage.py seed_demo --reset`
+**3. Cài thư viện** (chỉ làm lần đầu)
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+**4. Tạo cơ sở dữ liệu** (lần đầu và mỗi khi `git pull` code mới)
+
+```bash
+python manage.py migrate
+```
+
+**5. Nạp dữ liệu mẫu và tài khoản demo** (chỉ làm lần đầu)
+
+```bash
+python manage.py seed_demo
+```
+
+**6. Chạy web**
+
+```bash
+python manage.py runserver
+```
+
+Mở trình duyệt vào **http://127.0.0.1:8000**. Nhấn `Ctrl + C` trong terminal để dừng.
+
+👉 **Những lần sau** chỉ cần bước 2 và bước 6.
+
+> 💡 Cách nhanh: chạy `.\run.bat` (Windows) hoặc `bash run.sh` (macOS / Linux) — script tự làm hết các bước trên.
+
+### Tài khoản demo (mật khẩu đều là `123456`)
+
+| Tài khoản | Vai trò |
+|---|---|
+| `khach` | Khách hàng |
+| `covan` | Cố vấn dịch vụ |
+| `ktv1`, `ktv2` | Kỹ thuật viên |
+| `quanly` | Quản lý |
+| `admin` | Quản trị hệ thống (vào được `/admin/`) |
+
+### Lệnh hữu ích
+
+| Lệnh | Tác dụng |
+|---|---|
+| `python manage.py seed_demo --reset` | Xóa dữ liệu đã thêm, nạp lại dữ liệu mẫu như ban đầu |
+| `python manage.py runserver 8080` | Chạy ở cổng khác nếu cổng 8000 đang bận |
+| `python manage.py test` | Chạy kiểm thử |
+
+### Lỗi hay gặp
+
+| Lỗi | Cách sửa |
+|---|---|
+| `'python' is not recognized` | Dùng `py` thay cho `python` |
+| `'pip' is not recognized` | Dùng `python -m pip …` như bước 3 |
+| `running scripts is disabled on this system` (PowerShell) | Chạy `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` rồi làm lại bước 2 |
+| `No module named 'django'` | Chưa kích hoạt môi trường ảo → làm bước 2 |
+| `no such table` | Chạy bước 4 |
 
 ## 🧭 Kịch bản demo gợi ý (khi bảo vệ đồ án)
 
@@ -87,20 +137,8 @@ docs/            tài liệu phân tích thiết kế
 media/           ảnh xe khi tiếp nhận (không commit)
 ```
 
-## 🧪 Kiểm thử
-
-```bash
-python manage.py test
-```
-
 ## ⚙️ Cấu hình (không bắt buộc)
 
 Chạy thử không cần file `.env`. Muốn đổi cấu hình thì sao chép `.env.example` thành `.env`
 (`SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `DATABASE_URL`). Tên, địa chỉ, SĐT garage sửa trong
 `config/settings.py` (`GARAGE_NAME`, `GARAGE_ADDRESS`, `GARAGE_PHONE`).
-
-## ❓ Lỗi thường gặp
-
-- **`python` không được nhận diện** (Windows): cài lại Python và tick *Add Python to PATH*, hoặc dùng lệnh `py` thay cho `python`.
-- **Cổng 8000 đang bận**: `python manage.py runserver 8080` rồi mở http://127.0.0.1:8080
-- **Muốn làm lại từ đầu**: xóa file `db.sqlite3` rồi chạy lại `migrate` và `seed_demo`.
