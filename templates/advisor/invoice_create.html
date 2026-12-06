@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Lập hóa đơn{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Lập hóa đơn – phiếu {{ order.code }}</h1><a class="btn btn-outline" href="{% url 'repairs:detail' order.pk %}">← Phiếu</a></div>
+<p><b>Khách hàng:</b> {{ order.customer.full_name }} · {{ order.customer.phone }} · <b>Xe:</b> {{ order.vehicle }}</p>
+{% include "partials/order_items.html" %}
+<form method="post" class="card form">{% csrf_token %}
+  <p><label>Tạm tính</label><input value="{{ subtotal|vnd }}" disabled></p>
+  {{ form.as_p }}
+  <button class="btn" type="submit">Lập hóa đơn</button>
+</form>
+{% endblock %}

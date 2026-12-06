@@ -12,6 +12,10 @@ class User(AbstractUser):
     role = models.CharField("Vai trò", max_length=20, choices=Role.choices, default=Role.CUSTOMER)
     phone = models.CharField("Số điện thoại", max_length=15, blank=True)
 
+    def get_full_name(self):
+        """Tên kiểu Việt Nam: Họ + Tên."""
+        return f"{self.last_name} {self.first_name}".strip()
+
     @property
     def is_staff_member(self):
         return self.role != self.Role.CUSTOMER

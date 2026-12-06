@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Yêu cầu bảo hành{% endblock %}
+{% block content %}
+<h1>Yêu cầu bảo hành</h1>
+<div class="table-wrap"><table>
+  <tr><th>Ngày</th><th>Khách hàng</th><th>Hạng mục</th><th>Mô tả lỗi</th><th>Hạn BH</th><th>Trạng thái</th><th></th></tr>
+  {% for c in claims %}
+  <tr><td>{{ c.created_at|date:"d/m/Y" }}</td><td>{{ c.warranty.order.vehicle.customer.full_name }}<br><span class="muted">{{ c.warranty.order.vehicle.license_plate }}</span></td>
+    <td>{{ c.warranty.item_description }}<br><a href="{% url 'repairs:detail' c.warranty.order.pk %}">{{ c.warranty.order.code }}</a></td>
+    <td>{{ c.description }}</td><td>{{ c.warranty.end_date|date:"d/m/Y" }}</td><td>{% badge c %}</td>
+    <td><a class="btn btn-sm btn-outline" href="{% url 'warranty:claim_respond' c.pk %}">Xử lý</a></td></tr>
+  {% empty %}<tr><td colspan="7">Chưa có yêu cầu.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 from apps.repairs.models import RepairOrder
 
@@ -17,6 +18,10 @@ class Warranty(models.Model):
     def __str__(self):
         return f"{self.item_description} ({self.order})"
 
+    @property
+    def is_valid(self):
+        return self.end_date >= timezone.localdate()
+
 
 class WarrantyClaim(models.Model):
     class Status(models.TextChoices):
@@ -26,8 +31,14 @@ class WarrantyClaim(models.Model):
 
     warranty = models.ForeignKey(Warranty, on_delete=models.CASCADE, related_name="claims")
     description = models.TextField("Mô tả lỗi")
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    status = models.CharField("Trạng thái", max_length=20, choices=Status.choices, default=Status.PENDING)
+    response = models.TextField("Phản hồi của garage", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Yêu cầu bảo hành"
+        verbose_name_plural = "Yêu cầu bảo hành"
+        ordering = ["-created_at"]
 
 
 class Review(models.Model):

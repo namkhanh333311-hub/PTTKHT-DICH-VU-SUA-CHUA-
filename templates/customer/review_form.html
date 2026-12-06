@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Đánh giá{% endblock %}
+{% block content %}
+<h1>Đánh giá dịch vụ – phiếu {{ order.code }}</h1>
+<form method="post" class="card form">{% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn" type="submit">Gửi đánh giá</button>
+</form>
+{% endblock %}

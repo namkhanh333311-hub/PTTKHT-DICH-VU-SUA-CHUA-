@@ -1,0 +1,23 @@
+{% extends "print_base.html" %}
+{% block title %}Hóa đơn {{ invoice.code }}{% endblock %}
+{% block doc_info %}Số: <b>{{ invoice.code }}</b><br>Ngày: {{ invoice.created_at|date:"d/m/Y" }}{% endblock %}
+{% block content %}
+<h1>HÓA ĐƠN DỊCH VỤ SỬA CHỮA</h1>
+{% with order=invoice.order %}
+<p><b>Khách hàng:</b> {{ order.customer.full_name }} &nbsp; <b>SĐT:</b> {{ order.customer.phone }}<br>
+<b>Xe:</b> {{ order.vehicle.license_plate }} – {{ order.vehicle.brand }} {{ order.vehicle.model }} &nbsp; <b>Phiếu SC:</b> {{ order.code }}</p>
+<table>
+  <tr><th>#</th><th>Hạng mục</th><th class="num">SL</th><th class="num">Đơn giá</th><th class="num">Thành tiền</th></tr>
+  {% for i in order.service_items.all %}<tr><td>{{ forloop.counter }}</td><td>{{ i.service.name }}</td><td class="num">{{ i.quantity }}</td><td class="num">{{ i.price|vnd }}</td><td class="num">{{ i.total|vnd }}</td></tr>{% endfor %}
+  {% for i in order.part_items.all %}<tr><td>{{ order.service_items.count|add:forloop.counter }}</td><td>{{ i.part.name }}</td><td class="num">{{ i.quantity }} {{ i.part.unit }}</td><td class="num">{{ i.price|vnd }}</td><td class="num">{{ i.total|vnd }}</td></tr>{% endfor %}
+  <tfoot>
+    <tr><td colspan="4" class="right">Tạm tính</td><td class="num">{{ invoice.subtotal|vnd }}</td></tr>
+    <tr><td colspan="4" class="right">Giảm giá</td><td class="num">- {{ invoice.discount|vnd }}</td></tr>
+    <tr><td colspan="4" class="right">VAT {{ invoice.vat_percent|floatformat:0 }}%</td><td class="num">{{ invoice.vat_amount|vnd }}</td></tr>
+    <tr><td colspan="4" class="right">TỔNG THANH TOÁN</td><td class="num">{{ invoice.total|vnd }}</td></tr>
+    <tr><td colspan="4" class="right">Đã thanh toán</td><td class="num">{{ invoice.paid_amount|vnd }}</td></tr>
+  </tfoot>
+</table>
+{% endwith %}
+<div class="sign"><div><b>Khách hàng</b><br><i>(Ký, ghi rõ họ tên)</i></div><div><b>Nhân viên thu ngân</b><br><i>(Ký, ghi rõ họ tên)</i><br><br><br>{{ invoice.created_by }}</div></div>
+{% endblock %}

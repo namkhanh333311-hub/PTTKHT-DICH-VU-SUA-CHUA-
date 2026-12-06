@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Phiếu nhập {{ receipt }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Phiếu nhập {{ receipt }}</h1><a class="btn btn-outline" href="{% url 'inventory:receipts' %}">← Danh sách</a></div>
+<div class="card">
+  <p><b>Nhà cung cấp:</b> {{ receipt.supplier }} · <b>Ngày:</b> {{ receipt.created_at|date:"d/m/Y H:i" }} · <b>Người lập:</b> {{ receipt.created_by }}</p>
+  {% if receipt.note %}<p><b>Ghi chú:</b> {{ receipt.note }}</p>{% endif %}
+  <table>
+    <tr><th>Phụ tùng</th><th class="num">SL</th><th class="num">Giá nhập</th><th class="num">Thành tiền</th></tr>
+    {% for i in receipt.items.all %}<tr><td>{{ i.part }}</td><td class="num">{{ i.quantity }} {{ i.part.unit }}</td><td class="num">{{ i.unit_cost|vnd }}</td><td class="num">{{ i.total|vnd }}</td></tr>{% endfor %}
+    <tfoot><tr><td colspan="3" class="right">Tổng</td><td class="num">{{ receipt.total|vnd }}</td></tr></tfoot>
+  </table>
+</div>
+{% endblock %}

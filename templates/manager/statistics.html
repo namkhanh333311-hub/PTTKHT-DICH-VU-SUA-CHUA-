@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Thống kê{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Thống kê năm {{ year }}</h1>
+  <form class="filter" method="get" style="margin:0"><select name="nam" onchange="this.form.submit()">{% for y in years %}<option {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form>
+</div>
+<div class="cards">
+  <div class="stat"><span>Tổng doanh thu</span><b>{{ year_total|vnd }}</b></div>
+  <div class="stat"><span>Số phiếu sửa chữa</span><b>{{ order_count }}</b></div>
+  {% for label, n in by_type %}<div class="stat"><span>Phiếu – {{ label }}</span><b>{{ n }}</b></div>{% endfor %}
+</div>
+<div class="card">
+  <h2>Doanh thu theo tháng</h2>
+  <div class="bars">{% for m, v, pct in months %}<div class="bar" title="Tháng {{ m }}: {{ v|vnd }}">{% if v %}<small>{{ v|vnd }}</small>{% endif %}<div style="height:{{ pct }}%"></div></div>{% endfor %}</div>
+  <div class="bar-labels">{% for m, v, pct in months %}<span>T{{ m }}</span>{% endfor %}</div>
+</div>
+<div class="grid-2">
+  <div class="card"><h2>Dịch vụ được dùng nhiều nhất</h2>
+    <table><tr><th>Dịch vụ</th><th class="num">Lượt</th><th class="num">Doanh thu</th></tr>
+    {% for s in top_services %}<tr><td>{{ s.service__name }}</td><td class="num">{{ s.n }}</td><td class="num">{{ s.revenue|vnd }}</td></tr>{% empty %}<tr><td colspan="3">Chưa có.</td></tr>{% endfor %}</table>
+  </div>
+  <div class="card"><h2>Phụ tùng bán chạy</h2>
+    <table><tr><th>Phụ tùng</th><th class="num">SL</th><th class="num">Doanh thu</th></tr>
+    {% for p in top_parts %}<tr><td>{{ p.part__name }}</td><td class="num">{{ p.n }} {{ p.part__unit }}</td><td class="num">{{ p.revenue|vnd }}</td></tr>{% empty %}<tr><td colspan="3">Chưa có.</td></tr>{% endfor %}</table>
+  </div>
+</div>
+<div class="card"><h2>Hiệu suất kỹ thuật viên</h2>
+  <table><tr><th>Kỹ thuật viên</th><th class="num">Phiếu được giao</th><th class="num">Đã hoàn thành</th><th>Đánh giá TB</th></tr>
+  {% for t in technicians %}<tr><td>{{ t }}</td><td class="num">{{ t.total }}</td><td class="num">{{ t.done }}</td><td>{% if t.rating %}<span style="color:#f59e0b">{{ t.rating|stars }}</span> {{ t.rating|floatformat:1 }}{% else %}-{% endif %}</td></tr>{% endfor %}</table>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Phiếu {{ order.code }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Phiếu {{ order.code }} {% badge order %}</h1><a class="btn btn-outline" href="{% url 'customers:history' %}">← Lịch sử</a></div>
+
+{% if order.status == 'quoted' %}
+<div class="alert alert-warning">
+  <b>Garage đã gửi báo giá {{ order.total|vnd }}.</b> Vui lòng xem chi tiết bên dưới và xác nhận.
+  <form method="post" action="{% url 'repairs:customer_decide' order.pk %}" class="btn-row" style="margin-top:10px">{% csrf_token %}
+    <button class="btn btn-success" name="decision" value="approve">✔ Đồng ý sửa</button>
+    <button class="btn btn-danger" name="decision" value="reject" onclick="return confirm('Bạn chắc chắn từ chối báo giá?')">✘ Từ chối</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Thông tin</h2>
+    <p><b>Xe:</b> {{ order.vehicle }}</p>
+    <p><b>Ngày nhận:</b> {{ order.received_at|date:"d/m/Y H:i" }}</p>
+    <p><b>Dự kiến giao:</b> {{ order.expected_at|date:"d/m/Y H:i"|default:"Đang cập nhật" }}</p>
+    <p><b>Yêu cầu:</b> {{ order.complaint }}</p>
+    <p><b>Chẩn đoán:</b> {{ order.diagnosis|default:"-" }}</p>
+    <p><b>Kỹ thuật viên:</b> {{ order.technician|default:"Chưa phân công" }}</p>
+  </div>
+  <div class="card">
+    <h2>Tiến độ</h2>
+    <div class="progress" style="height:14px"><div style="width:{{ order.progress }}%"></div></div>
+    <p>{{ order.progress }}%</p>
+    <ul>{% for p in order.progress_updates.all %}<li><b>{{ p.created_at|date:"d/m H:i" }}</b> ({{ p.percent }}%): {{ p.note }}</li>{% empty %}<li class="muted">Chưa có cập nhật.</li>{% endfor %}</ul>
+  </div>
+</div>
+
+{% include "partials/order_items.html" %}
+
+{% if order.invoice %}
+<p><a class="btn" href="{% url 'billing:detail' order.invoice.pk %}">Xem hóa đơn {{ order.invoice.code }}</a></p>
+{% endif %}
+{% endblock %}

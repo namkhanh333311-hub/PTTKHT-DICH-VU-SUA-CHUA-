@@ -1,0 +1,16 @@
+<div class="card">
+  <h2>Chi tiết báo giá</h2>
+  <table>
+    <tr><th>Hạng mục</th><th>Loại</th><th class="num">SL</th><th class="num">Đơn giá</th><th class="num">Thành tiền</th>{% if editable %}<th></th>{% endif %}</tr>
+    {% for i in order.service_items.all %}
+    <tr><td>{{ i.service.name }}</td><td>Dịch vụ</td><td class="num">{{ i.quantity }}</td><td class="num">{{ i.price|vnd }}</td><td class="num">{{ i.total|vnd }}</td>
+      {% if editable %}<td><form method="post" action="{% url 'repairs:remove_service' order.pk i.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline">Xóa</button></form></td>{% endif %}</tr>
+    {% endfor %}
+    {% for i in order.part_items.all %}
+    <tr><td>{{ i.part.name }}</td><td>Phụ tùng</td><td class="num">{{ i.quantity }} {{ i.part.unit }}</td><td class="num">{{ i.price|vnd }}</td><td class="num">{{ i.total|vnd }}</td>
+      {% if editable %}<td><form method="post" action="{% url 'repairs:remove_part' order.pk i.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline">Xóa</button></form></td>{% endif %}</tr>
+    {% endfor %}
+    {% if not order.service_items.all and not order.part_items.all %}<tr><td colspan="6" class="muted">Chưa có hạng mục.</td></tr>{% endif %}
+    <tfoot><tr><td colspan="4" class="right">Tổng cộng</td><td class="num">{{ order.total|vnd }}</td>{% if editable %}<td></td>{% endif %}</tr></tfoot>
+  </table>
+</div>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Dịch vụ & giá{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Dịch vụ & bảng giá</h1><a class="btn" href="{% url 'catalog:service_create' %}">+ Thêm dịch vụ</a></div>
+<div class="grid-3">
+  <div class="table-wrap"><table>
+    <tr><th>Dịch vụ</th><th>Nhóm</th><th>Áp dụng</th><th class="num">Giá</th><th>BH</th><th>Trạng thái</th><th></th></tr>
+    {% for s in services %}
+    <tr><td>{{ s.name }}</td><td>{{ s.category }}</td><td>{{ s.get_vehicle_type_display }}</td><td class="num">{{ s.price|vnd }}</td><td>{{ s.warranty_months }}th</td>
+      <td>{% if s.is_active %}<span class="badge badge-green">Đang áp dụng</span>{% else %}<span class="badge badge-gray">Ngừng</span>{% endif %}</td>
+      <td><a class="btn btn-sm btn-outline" href="{% url 'catalog:service_edit' s.pk %}">Sửa</a></td></tr>
+    {% empty %}<tr><td colspan="7">Chưa có dịch vụ.</td></tr>{% endfor %}
+  </table></div>
+  <form method="post" class="card form">{% csrf_token %}<h2>Thêm nhóm dịch vụ</h2>{{ form.as_p }}<button class="btn">Thêm nhóm</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Phiếu nhập kho{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Phiếu nhập kho</h1><a class="btn" href="{% url 'inventory:receipt_create' %}">+ Lập phiếu nhập</a></div>
+<div class="table-wrap"><table>
+  <tr><th>Số phiếu</th><th>Ngày</th><th>Nhà cung cấp</th><th>Người lập</th><th class="num">Số mặt hàng</th><th class="num">Tổng tiền</th></tr>
+  {% for r in receipts %}
+  <tr><td><a href="{% url 'inventory:receipt_detail' r.pk %}">{{ r }}</a></td><td>{{ r.created_at|date:"d/m/Y H:i" }}</td><td>{{ r.supplier }}</td><td>{{ r.created_by }}</td>
+    <td class="num">{{ r.items.all|length }}</td><td class="num">{{ r.total|vnd }}</td></tr>
+  {% empty %}<tr><td colspan="6">Chưa có phiếu nhập.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

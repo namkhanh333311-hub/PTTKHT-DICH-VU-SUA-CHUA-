@@ -39,7 +39,7 @@ class Part(models.Model):
 
 class StockReceipt(models.Model):
     """Phiếu nhập kho."""
-    supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT, related_name="receipts")
+    supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT, related_name="receipts", verbose_name="Nhà cung cấp")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
     note = models.TextField("Ghi chú", blank=True)
@@ -52,10 +52,14 @@ class StockReceipt(models.Model):
     def __str__(self):
         return f"PN{self.pk:05d}"
 
+    @property
+    def total(self):
+        return sum(i.total for i in self.items.all())
+
 
 class StockReceiptItem(models.Model):
     receipt = models.ForeignKey(StockReceipt, on_delete=models.CASCADE, related_name="items")
-    part = models.ForeignKey(Part, on_delete=models.PROTECT)
+    part = models.ForeignKey(Part, on_delete=models.PROTECT, verbose_name="Phụ tùng")
     quantity = models.PositiveIntegerField("Số lượng")
     unit_cost = models.DecimalField("Giá nhập", max_digits=12, decimal_places=0)
 

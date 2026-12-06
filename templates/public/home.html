@@ -2,9 +2,34 @@
 {% block title %}Trang chủ{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>Dịch vụ sửa chữa ô tô &amp; xe máy</h1>
-  <p>Bảo dưỡng định kỳ, sửa chữa, thay thế phụ tùng chính hãng, bảo hành rõ ràng.</p>
-  <a class="btn" href="{% url 'appointments:book' %}">Đặt lịch ngay</a>
+  <h1>Sửa chữa & bảo dưỡng ô tô, xe máy</h1>
+  <p>Báo giá minh bạch · Theo dõi tiến độ trực tuyến · Bảo hành rõ ràng</p>
+  <a class="btn" href="{% url 'appointments:book' %}">📅 Đặt lịch ngay</a>
   <a class="btn btn-outline" href="{% url 'public:price_list' %}">Xem bảng giá</a>
 </section>
+
+<div class="features">
+  <div class="card"><h2>📅 Đặt lịch online</h2><p class="muted">Chọn thời gian phù hợp, không phải chờ đợi khi tới garage.</p></div>
+  <div class="card"><h2>🧾 Báo giá trước khi sửa</h2><p class="muted">Bạn xem và đồng ý báo giá ngay trên website trước khi garage tiến hành.</p></div>
+  <div class="card"><h2>🔧 Theo dõi tiến độ</h2><p class="muted">Kỹ thuật viên cập nhật từng bước sửa chữa để bạn nắm được.</p></div>
+  <div class="card"><h2>🛡️ Bảo hành</h2><p class="muted">Mỗi dịch vụ, phụ tùng đều có thời hạn bảo hành, tra cứu dễ dàng.</p></div>
+</div>
+
+{% if services %}
+<h2>Dịch vụ tiêu biểu</h2>
+<div class="features">
+  {% for s in services %}
+  <div class="card"><b>{{ s.name }}</b><br><span class="muted">{{ s.category }} · {{ s.get_vehicle_type_display }}</span><br>Từ <b>{{ s.price|vnd }}</b></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if reviews %}
+<h2>Khách hàng nói gì ({{ stats.avg|floatformat:1 }}/5 từ {{ stats.n }} đánh giá)</h2>
+<div class="features">
+  {% for r in reviews %}
+  <div class="card"><div style="color:#f59e0b">{{ r.rating|stars }}</div><p>“{{ r.comment|default:"Hài lòng" }}”</p><span class="muted">— {{ r.order.vehicle.customer.full_name }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}
 {% endblock %}

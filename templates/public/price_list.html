@@ -1,14 +1,24 @@
-{% extends "base.html" %}{% load humanize %}
+{% extends "base.html" %}
 {% block title %}Bảng giá{% endblock %}
 {% block content %}
-<h1>Bảng giá dịch vụ</h1>
-{% for cat in categories %}
+<div class="page-head">
+  <h1>Bảng giá dịch vụ</h1>
+  <div class="btn-row">
+    <a class="btn {% if vtype %}btn-outline{% endif %} btn-sm" href="?">Tất cả</a>
+    <a class="btn {% if vtype != 'car' %}btn-outline{% endif %} btn-sm" href="?loai=car">Ô tô</a>
+    <a class="btn {% if vtype != 'motorbike' %}btn-outline{% endif %} btn-sm" href="?loai=motorbike">Xe máy</a>
+  </div>
+</div>
+{% for cat in categories %}{% if cat.services.all %}
   <h2>{{ cat.name }}</h2>
-  <table>
-    <tr><th>Dịch vụ</th><th>Áp dụng</th><th>Giá (đ)</th><th>Bảo hành</th></tr>
-    {% for s in cat.services.all %}{% if s.is_active %}
-    <tr><td>{{ s.name }}</td><td>{{ s.get_vehicle_type_display }}</td><td>{{ s.price|intcomma }}</td><td>{{ s.warranty_months }} tháng</td></tr>
-    {% endif %}{% endfor %}
-  </table>
-{% empty %}<p>Chưa có dịch vụ.</p>{% endfor %}
+  <div class="table-wrap"><table>
+    <tr><th>Dịch vụ</th><th>Áp dụng</th><th>Thời gian</th><th>Bảo hành</th><th class="num">Giá công</th></tr>
+    {% for s in cat.services.all %}
+    <tr><td><b>{{ s.name }}</b>{% if s.description %}<br><span class="muted">{{ s.description }}</span>{% endif %}</td>
+      <td>{{ s.get_vehicle_type_display }}</td><td>~{{ s.estimated_minutes }} phút</td>
+      <td>{% if s.warranty_months %}{{ s.warranty_months }} tháng{% else %}-{% endif %}</td><td class="num">{{ s.price|vnd }}</td></tr>
+    {% endfor %}
+  </table></div>
+{% endif %}{% empty %}<p>Chưa có dịch vụ.</p>{% endfor %}
+<p class="muted">* Giá chưa bao gồm phụ tùng thay thế. Giá chính xác sẽ có trong báo giá sau khi kiểm tra xe.</p>
 {% endblock %}

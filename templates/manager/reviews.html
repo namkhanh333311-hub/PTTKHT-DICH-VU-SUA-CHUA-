@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Đánh giá{% endblock %}
+{% block content %}
+<h1>Đánh giá của khách hàng {% if avg %}<small class="muted">– trung bình {{ avg|floatformat:1 }}/5</small>{% endif %}</h1>
+<div class="table-wrap"><table>
+  <tr><th>Ngày</th><th>Khách hàng</th><th>Phiếu</th><th>KTV</th><th>Số sao</th><th>Nhận xét</th></tr>
+  {% for r in reviews %}
+  <tr><td>{{ r.created_at|date:"d/m/Y" }}</td><td>{{ r.order.vehicle.customer.full_name }}</td><td><a href="{% url 'repairs:detail' r.order.pk %}">{{ r.order.code }}</a></td>
+    <td>{{ r.order.technician|default:"-" }}</td><td style="color:#f59e0b">{{ r.rating|stars }}</td><td>{{ r.comment }}</td></tr>
+  {% empty %}<tr><td colspan="6">Chưa có đánh giá.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

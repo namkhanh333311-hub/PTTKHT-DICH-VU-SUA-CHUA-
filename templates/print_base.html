@@ -1,0 +1,21 @@
+{% load static %}<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="print-page">
+  <div class="no-print toolbar">
+    <button class="btn" onclick="window.print()">🖨️ In</button>
+    <a class="btn btn-outline" href="javascript:history.back()">← Quay lại</a>
+  </div>
+  <div class="paper">
+    <div class="paper-head">
+      <div><b>{{ GARAGE_NAME }}</b><br>{{ GARAGE_ADDRESS }}<br>☎ {{ GARAGE_PHONE }}</div>
+      <div class="right">{% block doc_info %}{% endblock %}</div>
+    </div>
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

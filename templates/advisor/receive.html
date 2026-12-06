@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Tiếp nhận xe{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Tiếp nhận xe</h1><a class="btn btn-outline" href="{% url 'customers:create' %}">+ Khách / xe mới</a></div>
+{% if appointment %}<div class="alert">Tiếp nhận theo lịch hẹn của <b>{{ appointment.customer.full_name }}</b> lúc {{ appointment.scheduled_at|date:"d/m/Y H:i" }}. Các dịch vụ khách chọn sẽ được thêm vào phiếu.</div>{% endif %}
+<form method="post" class="card form">{% csrf_token %}
+  {{ form.as_p }}
+  <p class="muted">Xe chưa có trong hệ thống? Bấm “Khách / xe mới” để thêm trước. Ảnh hiện trạng xe có thể tải lên ở trang chi tiết phiếu.</p>
+  <button class="btn" type="submit">Tạo phiếu tiếp nhận</button>
+</form>
+{% endblock %}

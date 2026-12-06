@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Không tìm thấy{% endblock %}
+{% block content %}
+<div class="card" style="text-align:center;padding:48px">
+  <h1>🔍 Không tìm thấy trang</h1>
+  <p class="muted">Đường dẫn không tồn tại hoặc dữ liệu đã bị xóa.</p>
+  <a class="btn" href="{% url 'public:home' %}">Về trang chủ</a>
+</div>
+{% endblock %}
