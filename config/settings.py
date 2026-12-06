@@ -94,8 +94,8 @@ LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:dashboard"
 LOGOUT_REDIRECT_URL = "public:home"
 
-GARAGE_NAME = "Garage Minh Phát"
-GARAGE_ADDRESS = "123 Nguyễn Văn Cừ, Quận 5, TP. Hồ Chí Minh"
-GARAGE_PHONE = "0909 123 456"
+GARAGE_NAME = "Garage PTTKHT"
+GARAGE_ADDRESS = "45 Lê Văn Việt, Phường Hiệp Phú, TP. Thủ Đức, TP. Hồ Chí Minh"
+GARAGE_PHONE = "0283 456 7890"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
