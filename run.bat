@@ -24,17 +24,17 @@ if not exist venv (
 call venv\Scripts\activate.bat
 
 echo [2/4] Cai thu vien (lan dau mat 1-3 phut, can co mang)...
-python -m pip install -q --disable-pip-version-check -r requirements.txt || (echo [LOI] Cai thu vien that bai, kiem tra ket noi mang. & pause & exit /b 1)
+py -m pip install -q --disable-pip-version-check -r requirements.txt || (echo [LOI] Cai thu vien that bai, kiem tra ket noi mang. & pause & exit /b 1)
 
 echo [3/4] Tao co so du lieu va du lieu mau...
-python manage.py migrate || (pause & exit /b 1)
-python manage.py seed_demo
-
+py manage.py migrate || (pause & exit /b 1)
+py manage.py seed_demo
+py manage.py runserver
 echo.
 echo [4/4] Web dang chay tai http://127.0.0.1:8000
 echo       Tai khoan demo: khach / covan / ktv1 / quanly / admin - mat khau 123456
 echo       Nhan Ctrl+C de dung. KHONG dong cua so nay khi dang dung web.
 echo.
 start "" http://127.0.0.1:8000
-python manage.py runserver
+
 pause
