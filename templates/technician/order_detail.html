@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}{{ order }}{% endblock %}
+{% block content %}
+<h1>Phiếu {{ order }}</h1>
+<p><b>Xe:</b> {{ order.vehicle }} · <b>Trạng thái:</b> {{ order.get_status_display }}</p>
+<p><b>Yêu cầu:</b> {{ order.complaint }}</p>
+<p><b>Chẩn đoán:</b> {{ order.diagnosis|default:"-" }}</p>
+<h2>Dịch vụ</h2>
+<ul>{% for i in order.service_items.all %}<li>{{ i.service }} × {{ i.quantity }} – {{ i.total|intcomma }} đ</li>{% empty %}<li>-</li>{% endfor %}</ul>
+<h2>Phụ tùng</h2>
+<ul>{% for i in order.part_items.all %}<li>{{ i.part }} × {{ i.quantity }} – {{ i.total|intcomma }} đ</li>{% empty %}<li>-</li>{% endfor %}</ul>
+<h2>Tiến độ</h2>
+<ul>{% for p in order.progress_updates.all %}<li>{{ p.created_at|date:"d/m H:i" }} ({{ p.percent }}%): {{ p.note }} – {{ p.author }}</li>{% empty %}<li>Chưa có cập nhật.</li>{% endfor %}</ul>
+{% endblock %}

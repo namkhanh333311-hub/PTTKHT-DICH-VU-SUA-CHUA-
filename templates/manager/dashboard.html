@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="cards">
+  <div class="card"><span>Lịch hẹn hôm nay</span><b>{{ appointments_today }}</b></div>
+  <div class="card"><span>Xe đang sửa</span><b>{{ orders_in_progress }}</b></div>
+  <div class="card"><span>Doanh thu tháng</span><b>{{ revenue_month|intcomma }} đ</b></div>
+</div>
+<h2>Phụ tùng sắp hết</h2>
+<ul>{% for p in low_stock %}<li>{{ p }} – còn {{ p.quantity }} {{ p.unit }}</li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
+{% endblock %}

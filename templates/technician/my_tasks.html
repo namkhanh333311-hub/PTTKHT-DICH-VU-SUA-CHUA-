@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Việc được giao{% endblock %}
+{% block content %}
+<h1>Việc được giao</h1>
+<table>
+  <tr><th>Mã</th><th>Xe</th><th>Yêu cầu</th><th>Dự kiến giao</th><th>Trạng thái</th></tr>
+  {% for o in orders %}
+  <tr><td><a href="{% url 'repairs:detail' o.pk %}">{{ o }}</a></td><td>{{ o.vehicle }}</td><td>{{ o.complaint|truncatechars:60 }}</td><td>{{ o.expected_at|date:"d/m/Y H:i"|default:"-" }}</td><td>{{ o.get_status_display }}</td></tr>
+  {% empty %}<tr><td colspan="5">Không có việc nào.</td></tr>{% endfor %}
+</table>
+{% endblock %}
