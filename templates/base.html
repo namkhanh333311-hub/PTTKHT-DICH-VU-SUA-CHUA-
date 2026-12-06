@@ -3,47 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Garage{% endblock %} | Dịch vụ sửa chữa xe</title>
+  <title>{% block title %}Trang chủ{% endblock %} | {{ GARAGE_NAME }}</title>
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
+<body class="{% if is_staff_role %}staff{% endif %}">
 <header class="topbar">
-  <a class="brand" href="{% url 'public:home' %}">🔧 Garage</a>
-  <nav>
-    <a href="{% url 'public:price_list' %}">Bảng giá</a>
-    <a href="{% url 'appointments:book' %}">Đặt lịch</a>
+  <a class="brand" href="{% url 'public:home' %}">🔧 {{ GARAGE_NAME }}</a>
+  <button class="menu-toggle" type="button" onclick="document.body.classList.toggle('menu-open')">☰</button>
+  <nav class="topnav">
+    {% if not is_staff_role %}
+      <a href="{% url 'public:price_list' %}">Bảng giá</a>
+      <a href="{% url 'appointments:book' %}">Đặt lịch</a>
+    {% endif %}
+    {% if role == 'customer' %}
+      <a href="{% url 'customers:my_vehicles' %}">Xe của tôi</a>
+      <a href="{% url 'appointments:mine' %}">Lịch hẹn</a>
+      <a href="{% url 'customers:history' %}">Lịch sử</a>
+      <a href="{% url 'customers:invoices' %}">Hóa đơn</a>
+      <a href="{% url 'warranty:mine' %}">Bảo hành</a>
+    {% endif %}
     {% if user.is_authenticated %}
-      {% if user.role == 'customer' %}
-        <a href="{% url 'customers:my_vehicles' %}">Xe của tôi</a>
-        <a href="{% url 'customers:history' %}">Lịch sử</a>
-        <a href="{% url 'customers:invoices' %}">Hóa đơn</a>
-        <a href="{% url 'warranty:mine' %}">Bảo hành</a>
-      {% endif %}
-      {% if user.role == 'advisor' or user.role == 'manager' or user.is_superuser %}
-        <a href="{% url 'appointments:list' %}">Lịch hẹn</a>
-        <a href="{% url 'repairs:list' %}">Phiếu sửa chữa</a>
-        <a href="{% url 'billing:list' %}">Thu tiền</a>
-      {% endif %}
-      {% if user.role == 'technician' %}
-        <a href="{% url 'repairs:my_tasks' %}">Việc được giao</a>
-      {% endif %}
-      {% if user.role == 'manager' or user.is_superuser %}
-        <a href="{% url 'reports:dashboard' %}">Dashboard</a>
-        <a href="{% url 'inventory:stock' %}">Kho</a>
-      {% endif %}
+      <a href="{% url 'accounts:profile' %}">👤 {{ user.get_full_name|default:user.username }}</a>
       <form method="post" action="{% url 'accounts:logout' %}" class="inline">{% csrf_token %}
-        <button type="submit" class="link">Đăng xuất ({{ user.username }})</button>
+        <button type="submit" class="link">Đăng xuất</button>
       </form>
     {% else %}
       <a href="{% url 'accounts:login' %}">Đăng nhập</a>
-      <a href="{% url 'accounts:register' %}">Đăng ký</a>
+      <a class="btn btn-sm" href="{% url 'accounts:register' %}">Đăng ký</a>
     {% endif %}
   </nav>
 </header>
-<main class="container">
-  {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
-  {% block content %}{% endblock %}
-</main>
-<footer class="footer">© Garage – Đồ án PTTKHT</footer>
+
+<div class="layout">
+  {% if is_staff_role %}
+  <aside class="sidebar">
+    {% if role == 'manager' %}
+      <div class="side-title">Quản lý</div>
+      <a href="{% url 'reports:dashboard' %}">📊 Dashboard</a>
+      <a href="{% url 'reports:statistics' %}">📈 Thống kê</a>
+      <a href="{% url 'inventory:stock' %}">📦 Kho phụ tùng</a>
+      <a href="{% url 'inventory:receipts' %}">📥 Nhập kho</a>
+      <a href="{% url 'inventory:suppliers' %}">🏭 Nhà cung cấp</a>
+      <a href="{% url 'catalog:service_list' %}">🧾 Dịch vụ & giá</a>
+      <a href="{% url 'accounts:staff_list' %}">👥 Nhân viên</a>
+      <a href="{% url 'warranty:reviews' %}">⭐ Đánh giá</a>
+    {% endif %}
+    {% if role == 'advisor' or role == 'manager' %}
+      <div class="side-title">Cố vấn dịch vụ</div>
+      <a href="{% url 'appointments:list' %}">📅 Lịch hẹn</a>
+      <a href="{% url 'repairs:create' %}">🚗 Tiếp nhận xe</a>
+      <a href="{% url 'repairs:list' %}">🛠️ Phiếu sửa chữa</a>
+      <a href="{% url 'billing:list' %}">💵 Hóa đơn & thu tiền</a>
+      <a href="{% url 'customers:list' %}">🧑 Khách hàng</a>
+      <a href="{% url 'warranty:claims' %}">🛡️ Yêu cầu bảo hành</a>
+    {% endif %}
+    {% if role == 'technician' %}
+      <div class="side-title">Kỹ thuật viên</div>
+      <a href="{% url 'repairs:my_tasks' %}">🔧 Việc được giao</a>
+    {% endif %}
+    {% if user.is_superuser %}
+      <div class="side-title">Hệ thống</div>
+      <a href="{% url 'admin:index' %}">⚙️ Trang quản trị</a>
+    {% endif %}
+  </aside>
+  {% endif %}
+
+  <main class="container">
+    {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<footer class="footer">{{ GARAGE_NAME }} · {{ GARAGE_ADDRESS }} · ☎ {{ GARAGE_PHONE }}</footer>
 </body>
 </html>

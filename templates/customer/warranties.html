@@ -2,10 +2,20 @@
 {% block title %}Bảo hành{% endblock %}
 {% block content %}
 <h1>Bảo hành của tôi</h1>
-<table>
-  <tr><th>Hạng mục</th><th>Phiếu SC</th><th>Từ ngày</th><th>Đến ngày</th></tr>
+<div class="table-wrap"><table>
+  <tr><th>Hạng mục</th><th>Xe / phiếu</th><th>Hiệu lực</th><th>Tình trạng</th><th>Yêu cầu bảo hành</th></tr>
   {% for w in warranties %}
-  <tr><td>{{ w.item_description }}</td><td>{{ w.order }}</td><td>{{ w.start_date|date:"d/m/Y" }}</td><td>{{ w.end_date|date:"d/m/Y" }}</td></tr>
-  {% empty %}<tr><td colspan="4">Không có bảo hành.</td></tr>{% endfor %}
-</table>
+  <tr><td><b>{{ w.item_description }}</b></td><td>{{ w.order.vehicle.license_plate }} · {{ w.order.code }}</td>
+    <td>{{ w.start_date|date:"d/m/Y" }} → {{ w.end_date|date:"d/m/Y" }}</td>
+    <td>{% if w.is_valid %}<span class="badge badge-green">Còn hạn</span>{% else %}<span class="badge badge-gray">Hết hạn</span>{% endif %}</td>
+    <td>
+      {% for c in w.claims.all %}<div>{% badge c %} {{ c.description|truncatechars:40 }}{% if c.response %}<br><span class="muted">↳ {{ c.response }}</span>{% endif %}</div>{% endfor %}
+      {% if w.is_valid %}
+      <details><summary>Gửi yêu cầu</summary>
+        <form method="post" action="{% url 'warranty:claim_create' w.pk %}" class="form">{% csrf_token %}{{ form.as_p }}<button class="btn btn-sm">Gửi</button></form>
+      </details>
+      {% endif %}
+    </td></tr>
+  {% empty %}<tr><td colspan="5">Chưa có bảo hành. Bảo hành được tạo khi bạn nhận xe sau sửa chữa.</td></tr>{% endfor %}
+</table></div>
 {% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Không có quyền{% endblock %}
+{% block content %}
+<div class="card" style="text-align:center;padding:48px">
+  <h1>⛔ Bạn không có quyền truy cập trang này</h1>
+  <p class="muted">Trang này dành cho vai trò khác. Hãy đăng nhập bằng tài khoản phù hợp.</p>
+  <a class="btn" href="{% url 'accounts:dashboard' %}">Về trang của tôi</a>
+</div>
+{% endblock %}

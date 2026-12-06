@@ -1,0 +1,17 @@
+{% extends "print_base.html" %}
+{% block title %}Báo giá {{ order.code }}{% endblock %}
+{% block doc_info %}Phiếu: <b>{{ order.code }}</b><br>Ngày: {% now "d/m/Y" %}{% endblock %}
+{% block content %}
+<h1>BÁO GIÁ SỬA CHỮA</h1>
+<p><b>Khách hàng:</b> {{ order.customer.full_name }} &nbsp; <b>SĐT:</b> {{ order.customer.phone }}<br>
+<b>Xe:</b> {{ order.vehicle.license_plate }} – {{ order.vehicle.brand }} {{ order.vehicle.model }} &nbsp; <b>Số km:</b> {{ order.odometer|default:"-" }}<br>
+<b>Yêu cầu:</b> {{ order.complaint }}<br><b>Chẩn đoán:</b> {{ order.diagnosis|default:"-" }}</p>
+<table>
+  <tr><th>Hạng mục</th><th>Loại</th><th class="num">SL</th><th class="num">Đơn giá</th><th class="num">Thành tiền</th></tr>
+  {% for i in order.service_items.all %}<tr><td>{{ i.service.name }}</td><td>Công</td><td class="num">{{ i.quantity }}</td><td class="num">{{ i.price|vnd }}</td><td class="num">{{ i.total|vnd }}</td></tr>{% endfor %}
+  {% for i in order.part_items.all %}<tr><td>{{ i.part.name }}</td><td>Phụ tùng</td><td class="num">{{ i.quantity }} {{ i.part.unit }}</td><td class="num">{{ i.price|vnd }}</td><td class="num">{{ i.total|vnd }}</td></tr>{% endfor %}
+  <tfoot><tr><td colspan="4" class="right">TỔNG CỘNG (chưa VAT)</td><td class="num">{{ order.total|vnd }}</td></tr></tfoot>
+</table>
+<p class="muted">Báo giá có hiệu lực 7 ngày. Dự kiến giao xe: {{ order.expected_at|date:"d/m/Y H:i"|default:"sẽ thông báo" }}.</p>
+<div class="sign"><div><b>Khách hàng đồng ý</b><br><i>(Ký, ghi rõ họ tên)</i></div><div><b>Cố vấn dịch vụ</b><br><i>(Ký, ghi rõ họ tên)</i><br><br><br>{{ order.advisor }}</div></div>
+{% endblock %}

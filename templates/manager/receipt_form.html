@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Lập phiếu nhập kho{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Lập phiếu nhập kho</h1><a class="btn btn-outline" href="{% url 'inventory:receipts' %}">← Danh sách</a></div>
+<form method="post" class="card form">{% csrf_token %}
+  {{ form.as_p }}
+  <p class="muted">Chưa có nhà cung cấp/phụ tùng? Thêm ở mục <a href="{% url 'inventory:suppliers' %}">Nhà cung cấp</a> / <a href="{% url 'inventory:part_create' %}">Phụ tùng mới</a>.</p>
+  {{ formset.management_form }}
+  {% if formset.non_form_errors %}<div class="alert alert-error">{{ formset.non_form_errors }}</div>{% endif %}
+  <table>
+    <tr><th>Phụ tùng</th><th>Số lượng</th><th>Giá nhập (đ)</th></tr>
+    {% for f in formset %}
+    <tr>{% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+      <td>{{ f.part }}{{ f.part.errors }}</td><td>{{ f.quantity }}{{ f.quantity.errors }}</td><td>{{ f.unit_cost }}{{ f.unit_cost.errors }}</td></tr>
+    {% endfor %}
+  </table>
+  <p style="margin-top:16px"><button class="btn" type="submit">Lưu phiếu nhập & cập nhật tồn kho</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Khách hàng{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Khách hàng</h1><a class="btn" href="{% url 'customers:create' %}">+ Thêm khách hàng</a></div>
+<form class="filter" method="get"><input name="q" value="{{ q }}" placeholder="Tên, SĐT, biển số..."><button class="btn btn-sm">Tìm</button></form>
+<div class="table-wrap"><table>
+  <tr><th>Họ tên</th><th>SĐT</th><th>Email</th><th>Số xe</th><th>Tài khoản</th><th>Ngày tạo</th></tr>
+  {% for c in customers %}
+  <tr><td><a href="{% url 'customers:detail' c.pk %}"><b>{{ c.full_name }}</b></a></td><td>{{ c.phone }}</td><td>{{ c.email|default:"-" }}</td>
+    <td>{{ c.n_vehicles }}</td><td>{% if c.user_id %}✔{% else %}-{% endif %}</td><td>{{ c.created_at|date:"d/m/Y" }}</td></tr>
+  {% empty %}<tr><td colspan="6">Không tìm thấy khách hàng.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

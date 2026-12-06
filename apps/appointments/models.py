@@ -12,7 +12,7 @@ class Appointment(models.Model):
         CANCELLED = "cancelled", "Đã hủy"
 
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name="appointments")
-    vehicle = models.ForeignKey(Vehicle, on_delete=models.SET_NULL, null=True, blank=True)
+    vehicle = models.ForeignKey(Vehicle, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Xe")
     services = models.ManyToManyField(Service, blank=True, verbose_name="Dịch vụ quan tâm")
     scheduled_at = models.DateTimeField("Thời gian hẹn")
     description = models.TextField("Mô tả tình trạng", blank=True)

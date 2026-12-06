@@ -5,4 +5,5 @@ from . import views
 app_name = "reports"
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("thong-ke/", views.statistics, name="statistics"),
 ]

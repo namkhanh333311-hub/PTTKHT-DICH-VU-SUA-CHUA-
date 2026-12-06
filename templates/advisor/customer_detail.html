@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ customer.full_name }}</h1><a class="btn btn-outline" href="{% url 'customers:list' %}">← Danh sách</a></div>
+<div class="grid-2">
+  <form method="post" class="card form">{% csrf_token %}
+    <h2>Thông tin khách hàng</h2>
+    {{ form.as_p }}
+    <button class="btn" name="save_customer" type="submit">Lưu</button>
+  </form>
+  <div>
+    <div class="card">
+      <h2>Xe</h2>
+      <table>
+        <tr><th>Biển số</th><th>Xe</th><th></th></tr>
+        {% for v in customer.vehicles.all %}
+        <tr><td><b>{{ v.license_plate }}</b></td><td>{{ v.get_vehicle_type_display }} · {{ v.brand }} {{ v.model }}</td>
+          <td class="btn-row"><a class="btn btn-sm" href="{% url 'repairs:create' %}?xe={{ v.pk }}">Tiếp nhận</a><a class="btn btn-sm btn-outline" href="{% url 'customers:vehicle_edit' v.pk %}">Sửa</a></td></tr>
+        {% empty %}<tr><td colspan="3">Chưa có xe.</td></tr>{% endfor %}
+      </table>
+    </div>
+    <form method="post" class="card form">{% csrf_token %}
+      <details {% if vform.errors %}open{% endif %}><summary><b>+ Thêm xe</b></summary>{{ vform.as_p }}<button class="btn" name="add_vehicle" type="submit">Thêm xe</button></details>
+    </form>
+  </div>
+</div>
+<h2>Lịch sử sửa chữa</h2>
+<div class="table-wrap"><table>
+  <tr><th>Phiếu</th><th>Xe</th><th>Ngày nhận</th><th>Yêu cầu</th><th class="num">Tổng</th><th>Trạng thái</th></tr>
+  {% for o in orders %}
+  <tr><td><a href="{% url 'repairs:detail' o.pk %}">{{ o.code }}</a></td><td>{{ o.vehicle.license_plate }}</td><td>{{ o.received_at|date:"d/m/Y" }}</td>
+    <td>{{ o.complaint|truncatechars:50 }}</td><td class="num">{{ o.total|vnd }}</td><td>{% badge o %}</td></tr>
+  {% empty %}<tr><td colspan="6">Chưa có.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

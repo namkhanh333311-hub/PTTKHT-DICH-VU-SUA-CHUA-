@@ -1,11 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Xe của tôi{% endblock %}
 {% block content %}
-<h1>Xe của tôi</h1>
-<table>
-  <tr><th>Biển số</th><th>Loại</th><th>Hãng / dòng</th><th>Năm</th></tr>
-  {% for v in vehicles %}
-  <tr><td>{{ v.license_plate }}</td><td>{{ v.get_vehicle_type_display }}</td><td>{{ v.brand }} {{ v.model }}</td><td>{{ v.year|default:"-" }}</td></tr>
-  {% empty %}<tr><td colspan="4">Chưa có xe nào.</td></tr>{% endfor %}
-</table>
+<div class="page-head"><h1>Xe của tôi</h1><a class="btn" href="{% url 'appointments:book' %}">📅 Đặt lịch</a></div>
+
+{% if active_orders %}
+<div class="card">
+  <h2>🔧 Xe đang ở garage</h2>
+  <table>
+    <tr><th>Phiếu</th><th>Xe</th><th>Trạng thái</th><th>Tiến độ</th><th></th></tr>
+    {% for o in active_orders %}
+    <tr><td>{{ o.code }}</td><td>{{ o.vehicle.license_plate }}</td><td>{% badge o %}</td>
+      <td><div class="progress"><div style="width:{{ o.progress }}%"></div></div> {{ o.progress }}%</td>
+      <td><a class="btn btn-sm{% if o.status != 'quoted' %} btn-outline{% endif %}" href="{% url 'repairs:customer_detail' o.pk %}">{% if o.status == 'quoted' %}Xem & duyệt báo giá{% else %}Chi tiết{% endif %}</a></td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="grid-3">
+  <div class="table-wrap"><table>
+    <tr><th>Biển số</th><th>Loại</th><th>Hãng / dòng</th><th>Năm</th><th>Số lần sửa</th></tr>
+    {% for v in vehicles %}
+    <tr><td><b>{{ v.license_plate }}</b></td><td>{{ v.get_vehicle_type_display }}</td><td>{{ v.brand }} {{ v.model }}</td><td>{{ v.year|default:"-" }}</td><td>{{ v.n_orders }}</td></tr>
+    {% empty %}<tr><td colspan="5">Bạn chưa có xe nào. Thêm xe ở bên cạnh.</td></tr>{% endfor %}
+  </table></div>
+  <form method="post" class="card form">{% csrf_token %}
+    <h2>Thêm xe</h2>
+    {{ form.as_p }}
+    <button class="btn" type="submit">Thêm xe</button>
+  </form>
+</div>
 {% endblock %}

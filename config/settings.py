@@ -8,7 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-insecure-key")
-DEBUG = os.getenv("DEBUG", "False").lower() in ("1", "true", "yes")
+DEBUG = os.getenv("DEBUG", "True").lower() in ("1", "true", "yes")
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
 
 INSTALLED_APPS = [
@@ -53,7 +53,10 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.accounts.context_processors.garage",
             ],
+            # dùng được ở mọi template mà không cần {% load %}
+            "builtins": ["apps.catalog.templatetags.garage"],
         },
     },
 ]
@@ -90,5 +93,9 @@ MEDIA_ROOT = BASE_DIR / "media"
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:dashboard"
 LOGOUT_REDIRECT_URL = "public:home"
+
+GARAGE_NAME = "Garage Minh Phát"
+GARAGE_ADDRESS = "123 Nguyễn Văn Cừ, Quận 5, TP. Hồ Chí Minh"
+GARAGE_PHONE = "0909 123 456"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

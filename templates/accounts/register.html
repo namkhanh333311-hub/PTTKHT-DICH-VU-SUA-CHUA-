@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Đăng ký{% endblock %}
 {% block content %}
-<h1>Đăng ký tài khoản khách hàng</h1>
-<form method="post" class="form">{% csrf_token %}
-  {{ form.as_p }}
-  <button class="btn" type="submit">Đăng ký</button>
-</form>
+<div style="max-width:560px;margin:0 auto">
+  <h1>Đăng ký tài khoản khách hàng</h1>
+  <form method="post" class="card form">{% csrf_token %}
+    {{ form.as_p }}
+    <p class="muted">Nếu bạn đã từng sửa xe tại garage, hãy dùng đúng số điện thoại cũ để xem lại lịch sử.</p>
+    <button class="btn" type="submit">Đăng ký</button>
+  </form>
+</div>
 {% endblock %}

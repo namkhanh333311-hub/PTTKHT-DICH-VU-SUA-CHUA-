@@ -2,10 +2,19 @@
 {% block title %}Việc được giao{% endblock %}
 {% block content %}
 <h1>Việc được giao</h1>
-<table>
-  <tr><th>Mã</th><th>Xe</th><th>Yêu cầu</th><th>Dự kiến giao</th><th>Trạng thái</th></tr>
+<div class="table-wrap"><table>
+  <tr><th>Mã</th><th>Xe</th><th>Yêu cầu</th><th>Dự kiến giao</th><th>Tiến độ</th><th>Trạng thái</th><th></th></tr>
   {% for o in orders %}
-  <tr><td><a href="{% url 'repairs:detail' o.pk %}">{{ o }}</a></td><td>{{ o.vehicle }}</td><td>{{ o.complaint|truncatechars:60 }}</td><td>{{ o.expected_at|date:"d/m/Y H:i"|default:"-" }}</td><td>{{ o.get_status_display }}</td></tr>
-  {% empty %}<tr><td colspan="5">Không có việc nào.</td></tr>{% endfor %}
-</table>
+  <tr><td><b>{{ o.code }}</b></td><td>{{ o.vehicle }}</td><td>{{ o.complaint|truncatechars:60 }}</td>
+    <td>{{ o.expected_at|date:"d/m H:i"|default:"-" }}</td>
+    <td><div class="progress"><div style="width:{{ o.progress }}%"></div></div> {{ o.progress }}%</td><td>{% badge o %}</td>
+    <td><a class="btn btn-sm" href="{% url 'repairs:detail' o.pk %}">Mở</a></td></tr>
+  {% empty %}<tr><td colspan="7">Hiện không có việc nào.</td></tr>{% endfor %}
+</table></div>
+{% if finished %}
+<h2>Đã hoàn thành gần đây</h2>
+<div class="table-wrap"><table>
+  {% for o in finished %}<tr><td><a href="{% url 'repairs:detail' o.pk %}">{{ o.code }}</a></td><td>{{ o.vehicle }}</td><td>{{ o.completed_at|date:"d/m/Y H:i" }}</td><td>{% badge o %}</td></tr>{% endfor %}
+</table></div>
+{% endif %}
 {% endblock %}

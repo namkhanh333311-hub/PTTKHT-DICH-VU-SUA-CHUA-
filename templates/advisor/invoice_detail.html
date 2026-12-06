@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Hóa đơn {{ invoice.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Hóa đơn {{ invoice.code }} {% badge invoice %}</h1>
+  <div class="btn-row">
+    <a class="btn btn-outline" href="{% url 'billing:print' invoice.pk %}" target="_blank">🖨️ In hóa đơn</a>
+    {% if is_staff %}<a class="btn btn-outline" href="{% url 'repairs:detail' invoice.order.pk %}">Phiếu {{ invoice.order.code }}</a>{% endif %}
+  </div>
+</div>
+<div class="grid-3">
+  <div>
+    {% with order=invoice.order %}{% include "partials/order_items.html" %}{% endwith %}
+    <div class="card">
+      <h2>Lịch sử thanh toán</h2>
+      <table>
+        <tr><th>Thời gian</th><th>Hình thức</th><th>Người thu</th><th>Ghi chú</th><th class="num">Số tiền</th></tr>
+        {% for p in invoice.payments.all %}
+        <tr><td>{{ p.paid_at|date:"d/m/Y H:i" }}</td><td>{{ p.get_method_display }}</td><td>{{ p.received_by }}</td><td>{{ p.note }}</td><td class="num">{{ p.amount|vnd }}</td></tr>
+        {% empty %}<tr><td colspan="5" class="muted">Chưa thanh toán.</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Tổng kết</h2>
+      <table>
+        <tr><td>Tạm tính</td><td class="num">{{ invoice.subtotal|vnd }}</td></tr>
+        <tr><td>Giảm giá</td><td class="num">- {{ invoice.discount|vnd }}</td></tr>
+        <tr><td>VAT {{ invoice.vat_percent|floatformat:0 }}%</td><td class="num">{{ invoice.vat_amount|vnd }}</td></tr>
+        <tr><td><b>Tổng thanh toán</b></td><td class="num"><b>{{ invoice.total|vnd }}</b></td></tr>
+        <tr><td>Đã thu</td><td class="num">{{ invoice.paid_amount|vnd }}</td></tr>
+        <tr><td><b>Còn lại</b></td><td class="num"><b>{{ invoice.remaining|vnd }}</b></td></tr>
+      </table>
+    </div>
+    {% if form and invoice.status != 'paid' %}
+    <form method="post" action="{% url 'billing:add_payment' invoice.pk %}" class="card form">{% csrf_token %}
+      <h2>Thu tiền</h2>
+      {{ form.as_p }}
+      <button class="btn btn-success" type="submit">Xác nhận thu tiền</button>
+    </form>
+    {% endif %}
+    {% if is_staff and invoice.status == 'paid' and invoice.order.status == 'done' %}
+    <form method="post" action="{% url 'repairs:change_status' invoice.order.pk 'delivered' %}" class="card">{% csrf_token %}
+      <p>Khách đã thanh toán đủ.</p><button class="btn btn-success">🚗 Giao xe & kích hoạt bảo hành</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

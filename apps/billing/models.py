@@ -1,3 +1,5 @@
+from decimal import ROUND_HALF_UP, Decimal
+
 from django.conf import settings
 from django.db import models
 
@@ -27,13 +29,35 @@ class Invoice(models.Model):
         return f"HD{self.pk:05d}"
 
     @property
-    def total(self):
+    def code(self):
+        return f"HD{self.pk:05d}"
+
+    @property
+    def vat_amount(self):
         after = self.subtotal - self.discount
-        return after + after * self.vat_percent / 100
+        return (after * self.vat_percent / 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+
+    @property
+    def total(self):
+        return self.subtotal - self.discount + self.vat_amount
 
     @property
     def paid_amount(self):
-        return sum(p.amount for p in self.payments.all())
+        return sum((p.amount for p in self.payments.all()), Decimal("0"))
+
+    @property
+    def remaining(self):
+        return max(self.total - self.paid_amount, Decimal("0"))
+
+    def refresh_status(self):
+        paid = self.paid_amount
+        if paid <= 0:
+            self.status = self.Status.UNPAID
+        elif paid < self.total:
+            self.status = self.Status.PARTIAL
+        else:
+            self.status = self.Status.PAID
+        self.save(update_fields=["status"])
 
 
 class Payment(models.Model):
@@ -46,4 +70,10 @@ class Payment(models.Model):
     amount = models.DecimalField("Số tiền", max_digits=14, decimal_places=0)
     method = models.CharField("Hình thức", max_length=20, choices=Method.choices, default=Method.CASH)
     received_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
-    paid_at = models.DateTimeField(auto_now_add=True)
+    note = models.CharField("Ghi chú", max_length=255, blank=True)
+    paid_at = models.DateTimeField("Thời gian", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Thanh toán"
+        verbose_name_plural = "Thanh toán"
+        ordering = ["paid_at"]

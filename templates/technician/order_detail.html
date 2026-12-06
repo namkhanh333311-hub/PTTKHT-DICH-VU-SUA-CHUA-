@@ -1,14 +1,77 @@
-{% extends "base.html" %}{% load humanize %}
-{% block title %}{{ order }}{% endblock %}
+{% extends "base.html" %}
+{% block title %}Phiếu {{ order.code }}{% endblock %}
 {% block content %}
-<h1>Phiếu {{ order }}</h1>
-<p><b>Xe:</b> {{ order.vehicle }} · <b>Trạng thái:</b> {{ order.get_status_display }}</p>
-<p><b>Yêu cầu:</b> {{ order.complaint }}</p>
-<p><b>Chẩn đoán:</b> {{ order.diagnosis|default:"-" }}</p>
-<h2>Dịch vụ</h2>
-<ul>{% for i in order.service_items.all %}<li>{{ i.service }} × {{ i.quantity }} – {{ i.total|intcomma }} đ</li>{% empty %}<li>-</li>{% endfor %}</ul>
-<h2>Phụ tùng</h2>
-<ul>{% for i in order.part_items.all %}<li>{{ i.part }} × {{ i.quantity }} – {{ i.total|intcomma }} đ</li>{% empty %}<li>-</li>{% endfor %}</ul>
-<h2>Tiến độ</h2>
-<ul>{% for p in order.progress_updates.all %}<li>{{ p.created_at|date:"d/m H:i" }} ({{ p.percent }}%): {{ p.note }} – {{ p.author }}</li>{% empty %}<li>Chưa có cập nhật.</li>{% endfor %}</ul>
+<div class="page-head">
+  <h1>Phiếu {{ order.code }} {% badge order %}</h1>
+  <div class="btn-row">
+    {% for value, label in next_statuses %}
+      <form method="post" action="{% url 'repairs:change_status' order.pk value %}" onsubmit="return confirm('Chuyển phiếu sang “{{ label }}”?')">{% csrf_token %}
+        <button class="btn {% if value == 'cancelled' %}btn-danger{% elif value == 'done' or value == 'delivered' %}btn-success{% endif %}">
+          {% if value == 'quoted' %}📨 Gửi báo giá{% elif value == 'approved' %}✔ Khách đồng ý{% elif value == 'in_progress' %}▶ Bắt đầu sửa{% elif value == 'done' %}✔ Hoàn thành{% elif value == 'delivered' %}🚗 Giao xe{% elif value == 'cancelled' %}✘ Hủy phiếu{% else %}{{ label }}{% endif %}
+        </button>
+      </form>
+    {% endfor %}
+    {% if is_advisor and order.status == 'done' %}
+      {% if order.invoice %}<a class="btn" href="{% url 'billing:detail' order.invoice.pk %}">💵 Hóa đơn {{ order.invoice.code }}</a>
+      {% else %}<a class="btn" href="{% url 'billing:create' order.pk %}">💵 Lập hóa đơn</a>{% endif %}
+    {% endif %}
+    <a class="btn btn-outline" href="{% url 'repairs:print_quote' order.pk %}" target="_blank">🖨️ In báo giá</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Thông tin tiếp nhận</h2>
+    <p><b>Khách hàng:</b> {% if is_advisor %}<a href="{% url 'customers:detail' order.customer.pk %}">{{ order.customer.full_name }}</a>{% else %}{{ order.customer.full_name }}{% endif %} · {{ order.customer.phone }}</p>
+    <p><b>Xe:</b> {{ order.vehicle }} ({{ order.vehicle.get_vehicle_type_display }}) · <b>Số km:</b> {{ order.odometer|default:"-" }}</p>
+    <p><b>Ngày nhận:</b> {{ order.received_at|date:"d/m/Y H:i" }} · <b>Cố vấn:</b> {{ order.advisor }}</p>
+    <p><b>Yêu cầu của khách:</b> {{ order.complaint }}</p>
+    {% if order.completed_at %}<p><b>Hoàn thành:</b> {{ order.completed_at|date:"d/m/Y H:i" }}</p>{% endif %}
+    {% if order.delivered_at %}<p><b>Giao xe:</b> {{ order.delivered_at|date:"d/m/Y H:i" }}</p>{% endif %}
+  </div>
+  {% if can_work %}
+  <form method="post" action="{% url 'repairs:update_info' order.pk %}" class="card form">{% csrf_token %}
+    <h2>Chẩn đoán & phân công</h2>
+    <p>{{ info_form.diagnosis.label_tag }}{{ info_form.diagnosis }}</p>
+    {% if is_advisor %}<p>{{ info_form.technician.label_tag }}{{ info_form.technician }}</p>{% else %}<p><b>KTV:</b> {{ order.technician }}</p>{% endif %}
+    <p>{{ info_form.expected_at.label_tag }}{{ info_form.expected_at }}</p>
+    <button class="btn" type="submit">Lưu</button>
+  </form>
+  {% else %}
+  <div class="card"><h2>Chẩn đoán</h2><p>{{ order.diagnosis|default:"-" }}</p><p><b>KTV:</b> {{ order.technician|default:"Chưa phân công" }}</p></div>
+  {% endif %}
+</div>
+
+{% if is_advisor and order.items_editable %}{% include "partials/order_items.html" with editable=True %}{% else %}{% include "partials/order_items.html" %}{% endif %}
+
+{% if is_advisor and order.items_editable %}
+<div class="grid-2">
+  <form method="post" action="{% url 'repairs:add_service' order.pk %}" class="card inline-form">{% csrf_token %}
+    {{ service_form.as_p }}<button class="btn">+ Thêm dịch vụ</button>
+  </form>
+  <form method="post" action="{% url 'repairs:add_part' order.pk %}" class="card inline-form">{% csrf_token %}
+    {{ part_form.as_p }}<button class="btn">+ Thêm phụ tùng</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Tiến độ sửa chữa ({{ order.progress }}%)</h2>
+    <div class="progress" style="height:14px;margin-bottom:12px"><div style="width:{{ order.progress }}%"></div></div>
+    {% if can_work and order.status == 'approved' or can_work and order.status == 'in_progress' %}
+    <form method="post" action="{% url 'repairs:add_progress' order.pk %}" class="inline-form" style="margin-bottom:12px">{% csrf_token %}
+      {{ progress_form.as_p }}<button class="btn">Cập nhật</button>
+    </form>
+    {% endif %}
+    <ul>{% for p in order.progress_updates.all %}<li><b>{{ p.created_at|date:"d/m H:i" }}</b> – {{ p.percent }}% – {{ p.note }} <span class="muted">({{ p.author }})</span></li>{% empty %}<li class="muted">Chưa có cập nhật.</li>{% endfor %}</ul>
+  </div>
+  <div class="card">
+    <h2>Ảnh hiện trạng xe</h2>
+    <div class="photos">{% for ph in order.photos.all %}<a href="{{ ph.image.url }}" target="_blank" title="{{ ph.note }}"><img src="{{ ph.image.url }}" alt="{{ ph.note }}"></a>{% empty %}<span class="muted">Chưa có ảnh.</span>{% endfor %}</div>
+    <form method="post" action="{% url 'repairs:add_photo' order.pk %}" enctype="multipart/form-data" class="inline-form" style="margin-top:12px">{% csrf_token %}
+      {{ photo_form.as_p }}<button class="btn btn-sm">Tải lên</button>
+    </form>
+  </div>
+</div>
 {% endblock %}

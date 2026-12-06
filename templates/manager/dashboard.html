@@ -1,12 +1,34 @@
-{% extends "base.html" %}{% load humanize %}
+{% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<h1>Dashboard</h1>
+<div class="page-head"><h1>Dashboard</h1><span class="muted">Hôm nay {{ today|date:"d/m/Y" }}</span></div>
 <div class="cards">
-  <div class="card"><span>Lịch hẹn hôm nay</span><b>{{ appointments_today }}</b></div>
-  <div class="card"><span>Xe đang sửa</span><b>{{ orders_in_progress }}</b></div>
-  <div class="card"><span>Doanh thu tháng</span><b>{{ revenue_month|intcomma }} đ</b></div>
+  <a class="stat" href="{% url 'appointments:list' %}"><span>Lịch hẹn hôm nay</span><b>{{ appointments_today }}</b></a>
+  <a class="stat" href="{% url 'appointments:list' %}?status=pending"><span>Lịch chờ xác nhận</span><b>{{ pending_appointments }}</b></a>
+  <a class="stat" href="{% url 'repairs:list' %}?status=in_progress"><span>Xe đang sửa</span><b>{{ orders_in_progress }}</b></a>
+  <a class="stat" href="{% url 'billing:list' %}"><span>Hóa đơn chưa thu đủ</span><b>{{ unpaid }}</b></a>
+  <div class="stat"><span>Doanh thu hôm nay</span><b>{{ revenue_today|vnd }}</b></div>
+  <a class="stat" href="{% url 'reports:statistics' %}"><span>Doanh thu tháng này</span><b>{{ revenue_month|vnd }}</b></a>
+  <a class="stat" href="{% url 'warranty:claims' %}"><span>Yêu cầu bảo hành chờ</span><b>{{ pending_claims }}</b></a>
+  <a class="stat" href="{% url 'warranty:reviews' %}"><span>Đánh giá trung bình</span><b>{{ rating.a|floatformat:1|default:"-" }}/5 <small class="muted">({{ rating.n }})</small></b></a>
 </div>
-<h2>Phụ tùng sắp hết</h2>
-<ul>{% for p in low_stock %}<li>{{ p }} – còn {{ p.quantity }} {{ p.unit }}</li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
+<div class="grid-3">
+  <div class="card">
+    <h2>Phiếu sửa chữa mới nhất</h2>
+    <table>{% for o in recent_orders %}
+      <tr><td><a href="{% url 'repairs:detail' o.pk %}">{{ o.code }}</a></td><td>{{ o.vehicle.license_plate }}</td><td>{{ o.technician|default:"-" }}</td><td>{% badge o %}</td></tr>
+    {% empty %}<tr><td>Chưa có.</td></tr>{% endfor %}</table>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Phiếu theo trạng thái</h2>
+      <table>{% for label, n in orders_by_status %}<tr><td>{{ label }}</td><td class="num">{{ n }}</td></tr>{% endfor %}</table>
+    </div>
+    <div class="card">
+      <h2>⚠️ Phụ tùng sắp hết</h2>
+      <table>{% for p in low_stock %}<tr><td>{{ p.name }}</td><td class="num">{{ p.quantity }} {{ p.unit }}</td></tr>{% empty %}<tr><td class="muted">Không có.</td></tr>{% endfor %}</table>
+      {% if low_stock %}<p><a class="btn btn-sm" href="{% url 'inventory:receipt_create' %}">Lập phiếu nhập</a></p>{% endif %}
+    </div>
+  </div>
+</div>
 {% endblock %}

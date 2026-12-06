@@ -1,11 +1,20 @@
-{% extends "base.html" %}{% load humanize %}
-{% block title %}Tồn kho{% endblock %}
+{% extends "base.html" %}
+{% block title %}Kho phụ tùng{% endblock %}
 {% block content %}
-<h1>Tồn kho phụ tùng</h1>
-<table>
-  <tr><th>Mã</th><th>Tên</th><th>Tồn</th><th>Tối thiểu</th><th>Giá bán (đ)</th></tr>
+<div class="page-head"><h1>Kho phụ tùng</h1>
+  <div class="btn-row"><a class="btn" href="{% url 'inventory:receipt_create' %}">📥 Nhập kho</a><a class="btn btn-outline" href="{% url 'inventory:part_create' %}">+ Phụ tùng mới</a></div></div>
+<form class="filter" method="get">
+  <input name="q" value="{{ q }}" placeholder="Mã, tên phụ tùng...">
+  <label><input type="checkbox" name="sap_het" value="1" {% if low %}checked{% endif %}> Chỉ hiện sắp hết</label>
+  <button class="btn btn-sm">Lọc</button>
+</form>
+<div class="table-wrap"><table>
+  <tr><th>Mã</th><th>Tên</th><th class="num">Tồn</th><th class="num">Tối thiểu</th><th class="num">Giá bán</th><th>Bảo hành</th><th></th></tr>
   {% for p in parts %}
-  <tr{% if p.is_low_stock %} class="warn"{% endif %}><td>{{ p.code }}</td><td>{{ p.name }}</td><td>{{ p.quantity }} {{ p.unit }}</td><td>{{ p.min_quantity }}</td><td>{{ p.sale_price|intcomma }}</td></tr>
-  {% empty %}<tr><td colspan="5">Chưa có phụ tùng.</td></tr>{% endfor %}
-</table>
+  <tr{% if p.is_low_stock %} class="warn"{% endif %}><td>{{ p.code }}</td><td>{{ p.name }}</td><td class="num"><b>{{ p.quantity }}</b> {{ p.unit }}</td>
+    <td class="num">{{ p.min_quantity }}</td><td class="num">{{ p.sale_price|vnd }}</td><td>{% if p.warranty_months %}{{ p.warranty_months }} tháng{% else %}-{% endif %}</td>
+    <td><a class="btn btn-sm btn-outline" href="{% url 'inventory:part_edit' p.pk %}">Sửa</a></td></tr>
+  {% empty %}<tr><td colspan="7">Không có phụ tùng.</td></tr>{% endfor %}
+</table></div>
+<p class="muted">Dòng màu vàng: tồn kho ≤ mức tối thiểu, cần nhập thêm.</p>
 {% endblock %}

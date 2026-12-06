@@ -2,10 +2,12 @@
 {% block title %}Lịch sử sửa chữa{% endblock %}
 {% block content %}
 <h1>Lịch sử sửa chữa</h1>
-<table>
-  <tr><th>Mã phiếu</th><th>Xe</th><th>Ngày nhận</th><th>Trạng thái</th></tr>
+<div class="table-wrap"><table>
+  <tr><th>Phiếu</th><th>Xe</th><th>Ngày nhận</th><th>Yêu cầu</th><th class="num">Tổng tiền</th><th>Trạng thái</th><th></th></tr>
   {% for o in orders %}
-  <tr><td>{{ o }}</td><td>{{ o.vehicle.license_plate }}</td><td>{{ o.received_at|date:"d/m/Y" }}</td><td>{{ o.get_status_display }}</td></tr>
-  {% empty %}<tr><td colspan="4">Chưa có lịch sử.</td></tr>{% endfor %}
-</table>
+  <tr><td><a href="{% url 'repairs:customer_detail' o.pk %}">{{ o.code }}</a></td><td>{{ o.vehicle.license_plate }}</td>
+    <td>{{ o.received_at|date:"d/m/Y" }}</td><td>{{ o.complaint|truncatechars:50 }}</td><td class="num">{{ o.total|vnd }}</td><td>{% badge o %}</td>
+    <td>{% if o.status == 'delivered' %}{% if o.review %}<span style="color:#f59e0b">{{ o.review.rating|stars }}</span>{% else %}<a class="btn btn-sm" href="{% url 'warranty:review_create' o.pk %}">Đánh giá</a>{% endif %}{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7">Chưa có lịch sử sửa chữa.</td></tr>{% endfor %}
+</table></div>
 {% endblock %}

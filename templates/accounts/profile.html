@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ{% endblock %}
+{% block content %}
+<h1>Hồ sơ cá nhân</h1>
+<div class="grid-2">
+  <form method="post" class="card form">{% csrf_token %}
+    <h2>Thông tin</h2>
+    <p><label>Tên đăng nhập</label><input value="{{ user.username }}" disabled></p>
+    <p><label>Vai trò</label><input value="{{ user.get_role_display }}" disabled></p>
+    {{ form.as_p }}
+    <button class="btn" name="save_profile" type="submit">Lưu thông tin</button>
+  </form>
+  <form method="post" class="card form">{% csrf_token %}
+    <h2>Đổi mật khẩu</h2>
+    {{ pw_form.as_p }}
+    <button class="btn" name="change_password" type="submit">Đổi mật khẩu</button>
+  </form>
+</div>
+{% endblock %}
