@@ -57,13 +57,13 @@ PARTS = [
 ]
 
 CUSTOMERS = [
-    ("Nguyễn Văn An", "0901000001", [("51A-123.45", "car", "Toyota", "Vios", 2019)]),
-    ("Trần Thị Bình", "0901000002", [("59X1-234.56", "motorbike", "Honda", "Air Blade", 2021)]),
-    ("Lê Hoàng Cường", "0901000003", [("51G-678.90", "car", "Hyundai", "Accent", 2020),
-                                       ("59C2-111.22", "motorbike", "Yamaha", "Exciter", 2018)]),
+    ("Nguyễn Văn An", "0901000001", [("29A-123.45", "car", "Toyota", "Vios", 2019)]),
+    ("Trần Thị Bình", "0901000002", [("29X1-234.56", "motorbike", "Honda", "Air Blade", 2021)]),
+    ("Lê Hoàng Cường", "0901000003", [("30G-678.90", "car", "Hyundai", "Accent", 2020),
+                                       ("29C2-111.22", "motorbike", "Yamaha", "Exciter", 2018)]),
     ("Phạm Minh Dũng", "0901000004", [("30H-555.66", "car", "Mazda", "CX-5", 2022)]),
-    ("Võ Thị Em", "0901000005", [("59P1-777.88", "motorbike", "Honda", "Vision", 2023)]),
-    ("Đặng Quốc Phong", "0901000006", [("51K-246.80", "car", "Kia", "Morning", 2017)]),
+    ("Võ Thị Em", "0901000005", [("29P1-777.88", "motorbike", "Honda", "Vision", 2023)]),
+    ("Đặng Quốc Phong", "0901000006", [("30K-246.80", "car", "Kia", "Morning", 2017)]),
 ]
 
 COMPLAINTS = [
@@ -125,8 +125,8 @@ class Command(BaseCommand):
                 ))
 
         # ---------- Kho ----------
-        sup1 = Supplier.objects.create(name="Công ty Phụ tùng Sài Gòn", phone="028 3800 1234", address="Q.10, TP.HCM")
-        sup2 = Supplier.objects.create(name="Đại lý Dầu nhớt Phương Nam", phone="028 3900 5678", address="Q. Tân Bình, TP.HCM")
+        sup1 = Supplier.objects.create(name="Công ty Phụ tùng Hà Nội", phone="024 3762 1234", address="Q. Đống Đa, Hà Nội")
+        sup2 = Supplier.objects.create(name="Đại lý Dầu nhớt Thăng Long", phone="024 3974 5678", address="Q. Hoàng Mai, Hà Nội")
         parts = []
         receipt = StockReceipt.objects.create(supplier=sup1, created_by=manager, note="Nhập hàng đầu kỳ")
         for code, name, unit, sale, cost, warranty in PARTS:
@@ -147,7 +147,7 @@ class Command(BaseCommand):
         # ---------- Khách hàng & xe ----------
         vehicles = []
         for name, phone, vlist in CUSTOMERS:
-            c = Customer.objects.create(full_name=name, phone=phone, email=f"{phone}@example.com", address="TP. Hồ Chí Minh")
+            c = Customer.objects.create(full_name=name, phone=phone, email=f"{phone}@example.com", address="Hà Nội")
             for plate, vtype, brand, model, year in vlist:
                 vehicles.append(Vehicle.objects.create(customer=c, license_plate=plate, vehicle_type=vtype,
                                                        brand=brand, model=model, year=year))
@@ -209,7 +209,7 @@ class Command(BaseCommand):
 
         # ---------- Phiếu đang xử lý (đủ các trạng thái để demo) ----------
         S = RepairOrder.Status
-        car_an = Vehicle.objects.get(license_plate="51A-123.45")
+        car_an = Vehicle.objects.get(license_plate="29A-123.45")
         o1 = build_order(car_an, now - timedelta(hours=3), tech1)  # chờ khách duyệt báo giá
         o1.status = S.QUOTED
         o1.save()

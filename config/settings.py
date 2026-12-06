@@ -95,7 +95,7 @@ LOGIN_REDIRECT_URL = "accounts:dashboard"
 LOGOUT_REDIRECT_URL = "public:home"
 
 GARAGE_NAME = "Garage PTTKHT"
-GARAGE_ADDRESS = "45 Lê Văn Việt, Phường Hiệp Phú, TP. Thủ Đức, TP. Hồ Chí Minh"
-GARAGE_PHONE = "0283 456 7890"
+GARAGE_ADDRESS = "Số 1 Đại Cồ Việt, Phường Bách Khoa, Quận Hai Bà Trưng, Hà Nội"
+GARAGE_PHONE = "024 3869 1234"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
