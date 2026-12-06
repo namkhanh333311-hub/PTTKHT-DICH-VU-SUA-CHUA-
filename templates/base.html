@@ -1,0 +1,49 @@
+{% load static %}<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Garage{% endblock %} | Dịch vụ sửa chữa xe</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{% url 'public:home' %}">🔧 Garage</a>
+  <nav>
+    <a href="{% url 'public:price_list' %}">Bảng giá</a>
+    <a href="{% url 'appointments:book' %}">Đặt lịch</a>
+    {% if user.is_authenticated %}
+      {% if user.role == 'customer' %}
+        <a href="{% url 'customers:my_vehicles' %}">Xe của tôi</a>
+        <a href="{% url 'customers:history' %}">Lịch sử</a>
+        <a href="{% url 'customers:invoices' %}">Hóa đơn</a>
+        <a href="{% url 'warranty:mine' %}">Bảo hành</a>
+      {% endif %}
+      {% if user.role == 'advisor' or user.role == 'manager' or user.is_superuser %}
+        <a href="{% url 'appointments:list' %}">Lịch hẹn</a>
+        <a href="{% url 'repairs:list' %}">Phiếu sửa chữa</a>
+        <a href="{% url 'billing:list' %}">Thu tiền</a>
+      {% endif %}
+      {% if user.role == 'technician' %}
+        <a href="{% url 'repairs:my_tasks' %}">Việc được giao</a>
+      {% endif %}
+      {% if user.role == 'manager' or user.is_superuser %}
+        <a href="{% url 'reports:dashboard' %}">Dashboard</a>
+        <a href="{% url 'inventory:stock' %}">Kho</a>
+      {% endif %}
+      <form method="post" action="{% url 'accounts:logout' %}" class="inline">{% csrf_token %}
+        <button type="submit" class="link">Đăng xuất ({{ user.username }})</button>
+      </form>
+    {% else %}
+      <a href="{% url 'accounts:login' %}">Đăng nhập</a>
+      <a href="{% url 'accounts:register' %}">Đăng ký</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container">
+  {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">© Garage – Đồ án PTTKHT</footer>
+</body>
+</html>

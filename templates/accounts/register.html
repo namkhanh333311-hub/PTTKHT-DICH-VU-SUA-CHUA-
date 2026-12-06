@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký{% endblock %}
+{% block content %}
+<h1>Đăng ký tài khoản khách hàng</h1>
+<form method="post" class="form">{% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn" type="submit">Đăng ký</button>
+</form>
+{% endblock %}

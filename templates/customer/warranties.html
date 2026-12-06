@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Bảo hành{% endblock %}
+{% block content %}
+<h1>Bảo hành của tôi</h1>
+<table>
+  <tr><th>Hạng mục</th><th>Phiếu SC</th><th>Từ ngày</th><th>Đến ngày</th></tr>
+  {% for w in warranties %}
+  <tr><td>{{ w.item_description }}</td><td>{{ w.order }}</td><td>{{ w.start_date|date:"d/m/Y" }}</td><td>{{ w.end_date|date:"d/m/Y" }}</td></tr>
+  {% empty %}<tr><td colspan="4">Không có bảo hành.</td></tr>{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Phiếu sửa chữa{% endblock %}
+{% block content %}
+<h1>Phiếu sửa chữa</h1>
+<table>
+  <tr><th>Mã</th><th>Xe</th><th>KTV</th><th>Ngày nhận</th><th>Trạng thái</th></tr>
+  {% for o in orders %}
+  <tr><td><a href="{% url 'repairs:detail' o.pk %}">{{ o }}</a></td><td>{{ o.vehicle }}</td><td>{{ o.technician|default:"Chưa phân công" }}</td><td>{{ o.received_at|date:"d/m/Y" }}</td><td>{{ o.get_status_display }}</td></tr>
+  {% empty %}<tr><td colspan="5">Chưa có phiếu.</td></tr>{% endfor %}
+</table>
+{% endblock %}

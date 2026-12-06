@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}Bảng giá{% endblock %}
+{% block content %}
+<h1>Bảng giá dịch vụ</h1>
+{% for cat in categories %}
+  <h2>{{ cat.name }}</h2>
+  <table>
+    <tr><th>Dịch vụ</th><th>Áp dụng</th><th>Giá (đ)</th><th>Bảo hành</th></tr>
+    {% for s in cat.services.all %}{% if s.is_active %}
+    <tr><td>{{ s.name }}</td><td>{{ s.get_vehicle_type_display }}</td><td>{{ s.price|intcomma }}</td><td>{{ s.warranty_months }} tháng</td></tr>
+    {% endif %}{% endfor %}
+  </table>
+{% empty %}<p>Chưa có dịch vụ.</p>{% endfor %}
+{% endblock %}

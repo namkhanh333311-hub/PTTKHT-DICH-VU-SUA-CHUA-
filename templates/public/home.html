@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Dịch vụ sửa chữa ô tô &amp; xe máy</h1>
+  <p>Bảo dưỡng định kỳ, sửa chữa, thay thế phụ tùng chính hãng, bảo hành rõ ràng.</p>
+  <a class="btn" href="{% url 'appointments:book' %}">Đặt lịch ngay</a>
+  <a class="btn btn-outline" href="{% url 'public:price_list' %}">Xem bảng giá</a>
+</section>
+{% endblock %}
